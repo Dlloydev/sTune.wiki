@@ -1,8 +1,6 @@
-- [Example](https://github.com/Dlloydev/sTune/blob/main/examples/Autotune_Plotter/Autotune_Plotter.ino)
-
----
-
 The plotter function provides some control over when and how to display results on the serial plotter.
+
+- [Example](https://github.com/Dlloydev/sTune/blob/main/examples/Autotune_Plotter)
 
 ```c++
  void plotter(float setpoint, float outputScale = 0.5, uint8_t everyNth = 5, bool average = false);
