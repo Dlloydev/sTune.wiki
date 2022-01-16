@@ -29,7 +29,7 @@ The `outputSpan` essentially sets the software (slow) PWM frequency. Recommended
 
 ##### Step Settings 
 
-`outputStart` is the initial control output value which is used for the first 12 samples. `outputStep` is the stepped output value used for sample 13 to test completion.
+`outputStart` is the initial control output value which is used for the first 8 samples. `outputStep` is the stepped output value used for sample 9 to test completion.
 
 ##### Initializing the PID Output
 
@@ -38,5 +38,4 @@ The `clearPidOutput` variable is set `false` for "on the fly" autotune testing a
 ##### Plot Using Autotune Digital Output Example
 
 ![image](https://user-images.githubusercontent.com/63488701/149646892-0c5201fd-2816-4c51-8cef-e8cffb97cb22.png)
-
 
