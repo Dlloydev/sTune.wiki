@@ -1,6 +1,4 @@
-## [Autotune_PID_Digital_Out Example](https://github.com/Dlloydev/sTune/blob/main/examples/Autotune_PID_Digital_Out)
-
-This example demonstrates autotuning a PID that's controlling a digital output pin.  The PID's output value is used for time proportioning control of the digital output, sometimes referred to as software PWM.
+This [example](https://github.com/Dlloydev/sTune/blob/main/examples/Autotune_PID_Digital_Out) demonstrates autotuning a PID that's controlling a digital output pin.  The PID's output value is used for time proportioning control of the digital output, sometimes referred to as software PWM.
 
 #### Test Setup
 
