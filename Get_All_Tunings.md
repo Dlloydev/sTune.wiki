@@ -1,4 +1,4 @@
-## Get_All_Tunings
+This example was run using the [TCLab](http://apmonitor.com/pdc/index.php/Main/ArduinoTemperatureControl) Arduino shield that connects to an Arduino Leonardo board.
 
 ### Hardware
 
