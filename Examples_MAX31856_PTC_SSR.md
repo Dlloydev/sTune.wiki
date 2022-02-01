@@ -28,7 +28,7 @@
 - [Get_All_Tunings](https://github.com/Dlloydev/sTune/blob/main/examples/MAX31856_PTC_SSR/Get_All_Tunings/Get_All_Tunings.ino)
 - [sTune_QuickPID](https://github.com/Dlloydev/sTune/blob/main/examples/MAX31856_PTC_SSR/sTune_QuickPID/sTune_QuickPID.ino)
 
-##### User Settings
+#### User Settings
 
 ```c++
 // user settings
@@ -61,7 +61,7 @@ float Input, Output, Setpoint = 50, Kp, Ki, Kd;
 
 - These variables are linked to sTune and QuickPID
 
-##### void loop()
+#### void loop()
 
 ```c++
 void loop() {
@@ -97,11 +97,11 @@ In the loop(), the `softPWM` function runs continuously and drives a time propor
 
 The switch case controlled by sTune has 3 main states - `sample`, `tunings` and `runPid`.
 
-##### case tuner.sample:
+#### case tuner.sample:
 
 - Active once per sample during sTune inflection or full test. Here, the Input reading is updated and the plotter function is run
 
-##### case tuner.tunings:
+#### case tuner.tunings:
 
 - active just once when sTune is done
 
@@ -122,6 +122,6 @@ The switch case controlled by sTune has 3 main states - `sample`, `tunings` and 
 - `debounce = 0;` When debounce is set to 0, software PWM uses SSR optimum cycle mode
 - The PID is set to `automatic`, `pOnMeas` and `iAwClamp`. Note that `pOnError` mode isn't used because the output won't react in advance as the input approaches setpoint. Also,`iAwCondition` mode isn't used as it counteracts the beneficial effect of the `optimumOutput` software PWM mode.
 
-##### case tuner.runPid:
+#### case tuner.runPid:
 
 This case is active once per sample period (1-sec intervals) after tunings. Here, the temperature is read and the plotter function is run.
