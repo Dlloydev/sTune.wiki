@@ -120,7 +120,7 @@ The switch case controlled by sTune has 3 main states - `sample`, `tunings` and 
   ![image](https://user-images.githubusercontent.com/63488701/151911053-12f95c6e-42ff-44a2-9bfc-3a0e4cf78f32.png)
 
 - `debounce = 0;` When debounce is set to 0, software PWM uses SSR optimum cycle mode
-- The PID is set to `automatic`, `pOnMeas` and `iAwClamp`. Note that `pOnError` mode isn't used because the output won't react in advance as the approaches setpoint. Also,`iAwCondition` mode isn't used as it counteracts the beneficial effect of the `optimumOutput` software PWM mode.
+- The PID is set to `automatic`, `pOnMeas` and `iAwClamp`. Note that `pOnError` mode isn't used because the output won't react in advance as the input approaches setpoint. Also,`iAwCondition` mode isn't used as it counteracts the beneficial effect of the `optimumOutput` software PWM mode.
 
 ##### case tuner.runPid:
 
