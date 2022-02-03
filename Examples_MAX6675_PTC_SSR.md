@@ -152,3 +152,10 @@ The switch case controlled by sTune has 3 main states - `sample`, `tunings` and 
 ### case tuner.runPid:
 
 This case is active once per sample period (1-sec intervals) after tunings. Here, the temperature is read, PID compute is run and the plotter function is run.
+
+### Testing Mixed_PID Tuning Method
+
+Here, the `outputSpan` was set to 2000, `outputStep` set to 60  and `myPID.SetSampleTimeUs(outputSpan * 1000 * 0.2);` was used:
+
+![image](https://user-images.githubusercontent.com/63488701/152276537-cdc37f7d-d7f3-425d-bc88-e8f3656b2d34.png)
+
