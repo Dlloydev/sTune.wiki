@@ -4,7 +4,7 @@
 
 #### ![image](https://user-images.githubusercontent.com/63488701/151895114-a8a487cf-a48c-4f56-b78c-19e9141500c4.png)
 
-### Hardware
+## Hardware
 
 - [Arduino Uno](https://store-usa.arduino.cc/products/arduino-uno-rev3/)
 - [PTC Heating Plate (110VAC, 140W, 220℃)](https://www.amazon.ca/Constant-Temperature-Heating-Element-Thermostat/dp/B07GTMPW3M)
@@ -12,7 +12,7 @@
 - [MAX31856 Thermocouple Amp Board](https://cdn-learn.adafruit.com/downloads/pdf/adafruit-max31856-thermocouple-amplifier.pdf)
 - [Thermocouple Type-K Glass Braid Insulated](https://media.digikey.com/pdf/Data%20Sheets/Adafruit%20PDFs/270_Web.pdf)
 
-### Circuit Connections
+## Circuit Connections
 
 - A series 330Ω resistor was connected from UNO pin 3 to pin 3 of the SSR (LED+)
 - SSR Pin 4 (LED-) was connected to GND
@@ -21,14 +21,22 @@
 - SSR load pin 1 connected to 120VAC power
 - To connect the MAX31856 board, follow instructions [here](https://learn.adafruit.com/adafruit-max31856-thermocouple-amplifier)
 
-### Code Description
+## Code Description
 
-#### Examples
+### Examples
 
 - [Get_All_Tunings](https://github.com/Dlloydev/sTune/blob/main/examples/MAX31856_PTC_SSR/Get_All_Tunings/Get_All_Tunings.ino)
 - [sTune_QuickPID](https://github.com/Dlloydev/sTune/blob/main/examples/MAX31856_PTC_SSR/sTune_QuickPID/sTune_QuickPID.ino)
 
-#### User Settings
+### Initialize sTune
+
+```c++
+sTune tuner = sTune(&Input, &Output, tuner.ZN_PID, tuner.directIP, tuner.printOFF);
+```
+
+In this example, sTune is initialized usin the `ZN_PID` tuning method. The inflection point `directIP` test is run and the serial print results is turned off to allow the plotter function to plot the complete sTune test and PID run.
+
+### User Settings
 
 ```c++
 // user settings
@@ -46,7 +54,7 @@ uint8_t debounce = 1;
 - `settleTimeSec` is used to provide additional settling time prior to starting the test.
 - `testTimeSec` at minimum, should be set to one time constant (the time it takes for the input to reach 63% of the max value after a step change of the controller output.
 - `samples` is the number of samples used to perform the test. To get an accurate  representation of the reaction curve, the suggested range is 200-500.
-- `testTimeSec / samples` determines the sample period in seconds
+- `testTimeSec / samples` determines the sample period
 - `inputSpan` represents the maximum operating range of input
 - `outputSpan` represents the maximum operating range of output. This also specifies the `softPWM` windowSize, the PID output max limit, the PID sample time and is also used in gain calculations in various tuning methods.
 - `outputStart` is the initial control output value which is used for the `settleTimeSec` duration and sample 0
@@ -61,7 +69,7 @@ float Input, Output, Setpoint = 50, Kp, Ki, Kd;
 
 - These variables are linked to sTune and QuickPID
 
-#### void loop()
+### void loop()
 
 ```c++
 void loop() {
@@ -97,11 +105,11 @@ In the loop(), the `softPWM` function runs continuously and drives a time propor
 
 The switch case controlled by sTune has 3 main states - `sample`, `tunings` and `runPid`.
 
-#### case tuner.sample:
+### case tuner.sample:
 
 - Active once per sample during sTune inflection or full test. Here, the Input reading is updated and the plotter function is run
 
-#### case tuner.tunings:
+### case tuner.tunings:
 
 - active just once when sTune is done
 
@@ -122,6 +130,6 @@ The switch case controlled by sTune has 3 main states - `sample`, `tunings` and 
 - `debounce = 0;` When debounce is set to 0, software PWM uses SSR optimum cycle mode
 - The PID is set to `automatic`, `pOnMeas` and `iAwClamp`. Note that `pOnError` mode isn't used because the output won't react in advance as the input approaches setpoint. Also,`iAwCondition` mode isn't used as it counteracts the beneficial effect of the `optimumOutput` software PWM mode.
 
-#### case tuner.runPid:
+### case tuner.runPid:
 
-This case is active once per sample period (1-sec intervals) after tunings. Here, the temperature is read and the plotter function is run.
+This case is active once per sample period (1-sec intervals) after tunings. Here, the temperature is read, PID compute is run and the plotter function is run.

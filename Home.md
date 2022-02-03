@@ -4,7 +4,10 @@
 
 ---
 
+## Reference
+
 - [Examples_MAX31856_PTC_SSR](https://github.com/Dlloydev/sTune/wiki/Examples_MAX31856_PTC_SSR)   
+- [Examples_MAX6675_PTC_SSR](https://github.com/Dlloydev/sTune/wiki/Examples_MAX6675_PTC_SSR)   
 
 
 
