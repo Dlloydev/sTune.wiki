@@ -25,7 +25,7 @@
 
 This setup uses a stainless steel type-K thermocouple and the older MAX6675 sensor module. The thermocouple was attached to the aluminum PTC heater with a clip. The surface area in contact with the aluminum wasn't ideal, as the threaded sleeve and threaded mounting hole wasn't used. Also, this thermocouple has much greater mass than the glass bead type thermocouple, so this added to the delay for thermal transfer. The MAX6675 sensor module has greatly reduced resolution and increased noise compared to the MAX31856 module.
 
-Overall, this setup was good for testing the capability of sTune. It was found that ``myPID.SetSampleTimeUs(outputSpan * 1000 * 0.2);` worked best for ideal response, wheras the multiplier used for the MAX31856 / glass bead type-K setup was `0.4`. The lower `0.2` value was most likely required due to the increased thermal inertia.
+Overall, this setup was good for testing the capability of sTune. It was found that ``myPID.SetSampleTimeUs(outputSpan * 1000 * 0.2)` worked best for ideal response, wheras the multiplier used for the MAX31856 / glass bead type-K setup was `0.4`. The lower `0.2` value was most likely required due to the increased thermal inertia.
 
 Note that the `ZN_PID` tuning method was used. Other tuning methods are available if different response characteristics are required. 
 
