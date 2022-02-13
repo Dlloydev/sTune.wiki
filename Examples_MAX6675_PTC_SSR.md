@@ -49,13 +49,13 @@ In this example, sTune is initialized usin the `ZN_PID` tuning method. The infle
 ```c++
 // user settings
 uint32_t settleTimeSec = 10;
-uint32_t testTimeSec = 500;
+uint32_t testTimeSec = 500;  // runPid interval = testTimeSec / samples
 const uint16_t samples = 500;
 const float inputSpan = 200;
 const float outputSpan = 1000;
 float outputStart = 0;
-float outputStep = 30;
-float tempLimit = 75;
+float outputStep = 50;
+float tempLimit = 150;
 uint8_t debounce = 1;
 ```
 
@@ -72,7 +72,7 @@ uint8_t debounce = 1;
 
 ```c++
 // variables
-float Input, Output, Setpoint = 50, Kp, Ki, Kd;
+float Input, Output, Setpoint = 80, Kp, Ki, Kd;
 ```
 
 - These variables are linked to sTune and QuickPID
@@ -86,14 +86,15 @@ void loop() {
   switch (tuner.Run()) {
     case tuner.sample: // active once per sample during test
       Input = module.readCelsius();
-      tuner.plotter(Input, Output, Setpoint, 1, 3);
+      tuner.plotter(Input, Output, Setpoint, 0.5f, 3); // output scale 0.5, plot every 3rd sample
       break;
 
     case tuner.tunings: // active just once when sTune is done
       tuner.GetAutoTunings(&Kp, &Ki, &Kd); // sketch variables updated by sTune
       myPID.SetOutputLimits(0, outputSpan * 0.1);
-      myPID.SetSampleTimeUs(outputSpan * 1000 * 0.2);
-      debounce = 0; // switch to SSR optimum cycle mode
+      myPID.SetSampleTimeUs((outputSpan - 1) * 1000);
+      debounce = 0; // ssr mode
+      Output = outputStep;
       myPID.SetMode(myPID.Control::automatic); // the PID is turned on
       myPID.SetProportionalMode(myPID.pMode::pOnMeas);
       myPID.SetAntiWindupMode(myPID.iAwMode::iAwClamp);
@@ -103,7 +104,7 @@ void loop() {
     case tuner.runPid: // active once per sample after tunings
       Input = module.readCelsius();
       myPID.Compute();
-      tuner.plotter(Input, optimumOutput, Setpoint, 1, 3);
+      tuner.plotter(Input, optimumOutput, Setpoint, 0.5f, 3);
       break;
   }
 }
@@ -125,25 +126,9 @@ The switch case controlled by sTune has 3 main states - `sample`, `tunings` and 
 
 - `myPID.SetOutputLimits(0, outputSpan * 0.1);` Here, the max limit is set to 10% of the `outputSpan` because this is the minimum output value needed to drive the temperature of the PTC heater to maximum.
 
-- `myPID.SetSampleTimeUs(outputSpan * 1000 * x.x);` 
+- `myPID.SetSampleTimeUs((outputSpan - 1) * 1000);` 
 
   The PID sample time is regulated at 1 second in the `runPid` case.
-
-  If the PID sample time is set to `myPID.SetSampleTimeUs(outputSpan * 1000 * 1.0);` this is the resulting plot:
-
-  ![image](https://user-images.githubusercontent.com/63488701/152257771-542aee52-97d9-4a06-975a-32c4822a7b43.png)
-
-  
-
-  If the PID sample time is set to `myPID.SetSampleTimeUs(outputSpan * 1000 * 0.2);` this is the resulting plot:
-
-  ![image](https://user-images.githubusercontent.com/63488701/152259864-e93ef62f-2ca6-4ff7-a93f-2491e3ead018.png)
-
-  
-
-  If the PID sample time is set to `myPID.SetSampleTimeUs(outputSpan * 1000 * 0.1);` this is the resulting plot:
-
-  ![image](https://user-images.githubusercontent.com/63488701/152261754-8f028ab8-3f04-4ae8-9960-fae6af1f7f62.png)
 
 - `debounce = 0;` When debounce is set to 0, software PWM uses SSR optimum cycle mode
 
@@ -152,10 +137,3 @@ The switch case controlled by sTune has 3 main states - `sample`, `tunings` and 
 ### case tuner.runPid:
 
 This case is active once per sample period (1-sec intervals) after tunings. Here, the temperature is read, PID compute is run and the plotter function is run.
-
-### Testing Mixed_PID Tuning Method
-
-Here, the `outputSpan` was set to 2000, `outputStep` set to 60  and `myPID.SetSampleTimeUs(outputSpan * 1000 * 0.2);` was used:
-
-![image](https://user-images.githubusercontent.com/63488701/152276537-cdc37f7d-d7f3-425d-bc88-e8f3656b2d34.png)
-

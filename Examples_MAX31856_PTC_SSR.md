@@ -41,13 +41,13 @@ In this example, sTune is initialized usin the `ZN_PID` tuning method. The infle
 ```c++
 // user settings
 uint32_t settleTimeSec = 10;
-uint32_t testTimeSec = 500;
+uint32_t testTimeSec = 500;  // runPid interval = testTimeSec / samples
 const uint16_t samples = 500;
 const float inputSpan = 200;
 const float outputSpan = 1000;
 float outputStart = 0;
-float outputStep = 30;
-float tempLimit = 75;
+float outputStep = 50;
+float tempLimit = 150;
 uint8_t debounce = 1;
 ```
 
@@ -64,7 +64,7 @@ uint8_t debounce = 1;
 
 ```c++
 // variables
-float Input, Output, Setpoint = 50, Kp, Ki, Kd;
+float Input, Output, Setpoint = 80, Kp, Ki, Kd;
 ```
 
 - These variables are linked to sTune and QuickPID
@@ -78,14 +78,15 @@ void loop() {
   switch (tuner.Run()) {
     case tuner.sample: // active once per sample during test
       if (!digitalRead(drdyPin)) Input = maxthermo.readThermocoupleTemperature();
-      tuner.plotter(Input, Output, Setpoint, 1, 3);
+      tuner.plotter(Input, Output, Setpoint, 0.5f, 3); // output scale 0.5, plot every 3rd sample
       break;
 
     case tuner.tunings: // active just once when sTune is done
       tuner.GetAutoTunings(&Kp, &Ki, &Kd); // sketch variables updated by sTune
       myPID.SetOutputLimits(0, outputSpan * 0.1);
-      myPID.SetSampleTimeUs(outputSpan * 1000 * 0.4);
-      debounce = 0; // switch to SSR optimum cycle mode
+      myPID.SetSampleTimeUs((outputSpan - 1) * 1000);
+      debounce = 0; // ssr mode
+      Output = outputStep;
       myPID.SetMode(myPID.Control::automatic); // the PID is turned on
       myPID.SetProportionalMode(myPID.pMode::pOnMeas);
       myPID.SetAntiWindupMode(myPID.iAwMode::iAwClamp);
@@ -95,7 +96,7 @@ void loop() {
     case tuner.runPid: // active once per sample after tunings
       if (!digitalRead(drdyPin)) Input = maxthermo.readThermocoupleTemperature();
       myPID.Compute();
-      tuner.plotter(Input, optimumOutput, Setpoint, 1, 3);
+      tuner.plotter(Input, optimumOutput, Setpoint, 0.5f, 3);
       break;
   }
 }
@@ -117,15 +118,7 @@ The switch case controlled by sTune has 3 main states - `sample`, `tunings` and 
 
 - `myPID.SetOutputLimits(0, outputSpan * 0.1);` Here, the max limit is set to 10% of the `outputSpan` because this is the minimum output value needed to drive the temperature of the PTC heater to maximum.
 
-- `myPID.SetSampleTimeUs(outputSpan * 1000 * 0.4);` The PID sample time is regulated at 1 second in the `runPid` case. Normally we would use `outputSpan * 1000 - 1` just to convert to µs and ensure that there's a computation at each 1-second sample. In this case, if the `ZN_PID` tuning method is used, we get a plot looking like this:
-
-  ![image](https://user-images.githubusercontent.com/63488701/151908831-b6a17617-eacb-4119-8e79-cf611a0a523e.png)
-
-  Looking at the green `optimumOutput` line, we can see it starting at 0, then stepping to 30 for the `directIP` test, then the PID takes over. There's some input overshoot as per ¼ cycle decay for `ZN_PID`, but the `optimumOutput` mode of the `softPWM` function kicks in to keep the input at setpoint without any drifting due to the resolution difference of the software PWM (1ms) and the ½ cycle AC power control (8.33ms).
-
-  If we use `myPID.SetSampleTimeUs(outputSpan * 1000 * 0.1);`, there's no overshoot, but the response is too slow. After multiple tests, I've found that lowering the pid sample time by 2½ (using `myPID.SetSampleTimeUs(outputSpan * 1000 * 0.4);` would consistently result in a fast response to setpoint without any significant over-shoot or under-shoot.
-
-  ![image](https://user-images.githubusercontent.com/63488701/151911053-12f95c6e-42ff-44a2-9bfc-3a0e4cf78f32.png)
+- `myPID.SetSampleTimeUs((outputSpan - 1) * 1000);` The PID sample time is regulated at 1 second in the `runPid` case. We use `outputSpan * 1000 - 1` just to convert to µs and ensure that there's a computation at each 1-second sample.
 
 - `debounce = 0;` When debounce is set to 0, software PWM uses SSR optimum cycle mode
 - The PID is set to `automatic`, `pOnMeas` and `iAwClamp`. Note that `pOnError` mode isn't used because the output won't react in advance as the input approaches setpoint. Also,`iAwCondition` mode isn't used as it counteracts the beneficial effect of the `optimumOutput` software PWM mode.
